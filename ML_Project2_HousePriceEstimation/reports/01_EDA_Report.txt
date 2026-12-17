@@ -1,0 +1,167 @@
+================================================================================
+       REPORT 01 — EXPLORATORY DATA ANALYSIS (EDA)
+       Housing Price Estimation | AIT511 ML Project-II
+================================================================================
+
+Date Generated : December 9, 2026
+Dataset        : California Housing (scikit-learn / StatLib)
+Script         : 01_EDA_and_Analysis.py
+Plots Folder   : plots/
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. DATASET OVERVIEW
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Source      : StatLib repository (1990 California Census)
+  Records     : 20,640 census block groups
+  Features    : 8 continuous input features + 1 target
+  Target      : MedHouseVal — Median House Value (units: $100,000)
+  Missing     : 0  (completely clean)
+  Duplicates  : 0
+
+  Feature Descriptions:
+  ─────────────────────────────────────────────────────────────
+  MedInc       Median income in block group ($10K units)
+  HouseAge     Median house age (years)
+  AveRooms     Average rooms per household
+  AveBedrms    Average bedrooms per household
+  Population   Block group population
+  AveOccup     Average household members (occupancy)
+  Latitude     Geographic latitude
+  Longitude    Geographic longitude
+  MedHouseVal  TARGET — Median house value ($100K units)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2. DESCRIPTIVE STATISTICS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Feature       Mean       Std       Min       25%       50%       75%       Max
+  ──────────────────────────────────────────────────────────────────────────────
+  MedInc        3.871     1.900     0.500     2.563     3.535     4.743    15.000
+  HouseAge     28.639    12.586     1.000    18.000    29.000    37.000    52.000
+  AveRooms      5.429     2.474     0.846     4.441     5.229     6.052   141.909
+  AveBedrms     1.097     0.474     0.333     1.006     1.049     1.100    34.067
+  Population 1425.477  1132.462     3.000   787.000  1166.000  1725.000 35682.000
+  AveOccup      3.071    10.386     0.692     2.430     2.818     3.282  1243.333
+  Latitude     35.632     2.136    32.540    33.930    34.260    37.710    41.950
+  Longitude  -119.570     2.004  -124.350  -121.800  -118.490  -118.010  -114.310
+  MedHouseVal   2.069     1.154     0.150     1.196     1.797     2.647     5.000
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3. TARGET VARIABLE ANALYSIS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Mean Price    : $206,856
+  Median Price  : $179,700
+  Std Deviation : $115,396
+  Min Price     : $ 14,999
+  Max Price     : $500,001  (CAPPED)
+  Skewness      : 0.978  → right-skewed
+  Kurtosis      : 0.328
+
+  ⚠ CAPPED VALUES: 965 records (4.7%) are capped at exactly $500,001.
+    These are censored observations — the true values could be higher.
+    Decision needed: keep, remove, or model separately.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4. SKEWNESS & OUTLIER ANALYSIS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Feature       Skewness   Outliers (IQR)   Verdict
+  ──────────────────────────────────────────────────────────────
+  MedInc         1.65       681 ( 3.3%)     Moderately skewed
+  HouseAge       0.06         0 ( 0.0%)     Symmetric ✔
+  AveRooms      20.70       511 ( 2.5%)     Highly skewed ⚠
+  AveBedrms     31.32      1424 ( 6.9%)     Highly skewed ⚠
+  Population     4.94      1196 ( 5.8%)     Highly skewed ⚠
+  AveOccup      97.64       711 ( 3.4%)     Extremely skewed ⚠⚠
+  Latitude       0.47         0 ( 0.0%)     Symmetric ✔
+  Longitude     -0.30         0 ( 0.0%)     Symmetric ✔
+
+  Key: Extreme outliers in AveOccup (max=1243 people/household!) and
+       AveRooms (max=142 rooms/household) suggest erroneous or unusual
+       census block groups (dormitories, group quarters).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+5. CORRELATION WITH TARGET
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Feature        Pearson r    Strength
+  ──────────────────────────────────────
+  MedInc          0.6881      STRONG  ★★★
+  AveRooms        0.1519      Weak
+  HouseAge        0.1056      Weak
+  AveOccup       -0.0237      Negligible
+  Population     -0.0246      Negligible
+  Longitude      -0.0460      Negligible
+  AveBedrms      -0.0467      Negligible
+  Latitude       -0.1442      Weak
+
+  → MedInc alone explains ~47% of variance in house prices.
+  → Location (Lat/Long) captures spatial effects non-linearly.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+6. MULTICOLLINEARITY (VIF)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Feature        VIF     Flag
+  ─────────────────────────────
+  MedInc         2.50
+  HouseAge       1.24
+  AveRooms       8.34    ⚠ HIGH
+  AveBedrms      6.99    ⚠ HIGH
+  Population     1.14
+  AveOccup       1.01
+  Latitude       9.30    ⚠ HIGH
+  Longitude      8.96    ⚠ HIGH
+
+  Rule: VIF > 5 = concerning, VIF > 10 = severe
+  → AveRooms ↔ AveBedrms (corr=0.85): Consider combining into ratio
+  → Latitude ↔ Longitude: Expected (geographic), keep both
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+7. INCOME-BASED SEGMENTATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Income Bracket   Count    Mean Price    Median Price
+  ────────────────────────────────────────────────────
+  < $20K           2,457    $112,500      $ 93,300
+  $20K–$40K       10,096    $168,200      $153,100
+  $40K–$60K        5,725    $244,600      $226,800
+  $60K–$80K        1,672    $344,800      $335,900
+  > $80K             690    $460,600      $500,000
+
+  → Clear monotonic relationship: higher income ↔ higher prices
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+8. VISUALIZATIONS GENERATED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  File                           Description
+  ─────────────────────────────────────────────────────
+  01_target_distribution.png     Histogram + KDE of MedHouseVal
+  02_feature_distributions.png   8-panel histograms for all features
+  03_boxplots.png                Box plots showing outlier ranges
+  04_correlation_matrix.png      Heatmap of Pearson correlations
+  05_feature_vs_target.png       Scatter plots (each feature vs target)
+  06_geographic_analysis.png     Map of California colored by price/income
+  07_pairplot.png                Pairwise scatter matrix (top 4 features)
+  08_income_analysis.png         Bar chart of prices by income bracket
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+9. PREPROCESSING RECOMMENDATIONS (for Step 02)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  1. Handle capped target: Keep all records but note ceiling effect
+  2. Log-transform: AveRooms, AveBedrms, Population, AveOccup (reduce skew)
+  3. Clip extreme outliers: AveOccup > 10, AveRooms > 20 (erroneous data)
+  4. Feature engineering:
+     - BedroomRatio = AveBedrms / AveRooms
+     - RoomsPerPerson = AveRooms / AveOccup
+     - PopDensity indicators
+  5. Scaling: StandardScaler for linear models
+  6. Train/Test split: 80/20 stratified by income quintiles
+
+================================================================================
+                          END OF EDA REPORT
+================================================================================

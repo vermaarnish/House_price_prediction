@@ -1,0 +1,133 @@
+======================================================================
+  STEP 02 — PREPROCESSING & FEATURE ENGINEERING
+======================================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. LOADING DATA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Loaded 20640 records, 9 columns
+  Columns: ['MedInc', 'HouseAge', 'AveRooms', 'AveBedrms', 'Population', 'AveOccup', 'Latitude', 'Longitude', 'MedHouseVal']
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2. HANDLING CAPPED TARGET VALUES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Capped records (MedHouseVal >= 5.0): 992 (4.8%)
+  Decision: KEEP all records (removing would bias model against high-value areas)
+  Note: This ceiling effect may slightly depress R² for high predictions
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3. OUTLIER CLIPPING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  AveRooms       : clipped to [0, 20] — 69 values affected
+  AveBedrms      : clipped to [0, 5] — 45 values affected
+  AveOccup       : clipped to [0, 10] — 37 values affected
+  Population     : clipped to [0, 10000] — 23 values affected
+
+  Total records after clipping: 20640 (no rows removed, values capped)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4. FEATURE ENGINEERING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  ✔ BedroomRatio = AveBedrms / AveRooms  (mean=0.2132)
+  ✔ RoomsPerPerson = AveRooms / AveOccup  (mean=1.9574)
+  ✔ PopPerHousehold = Population / AveOccup  (mean=498.7)
+  ✔ IncomePerRoom = MedInc / AveRooms  (mean=0.7156)
+
+  ✔ No NaN/Inf values created
+
+  Final feature count: 12 features + 1 target
+  Features: ['MedInc', 'HouseAge', 'AveRooms', 'AveBedrms', 'Population', 'AveOccup', 'Latitude', 'Longitude', 'BedroomRatio', 'RoomsPerPerson', 'PopPerHousehold', 'IncomePerRoom']
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+5. LOG-TRANSFORM SKEWED FEATURES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  AveRooms       : skew     3.48 → Log_AveRooms skew   0.60
+  AveBedrms      : skew     9.43 → Log_AveBedrms skew   6.51
+  Population     : skew     2.88 → Log_Population skew  -1.06
+  AveOccup       : skew     2.23 → Log_AveOccup skew   0.63
+
+  Added 4 log-transformed features
+  Total features now: 16
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+6. TRAIN/TEST SPLIT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Final feature set (12 features):
+     1. MedInc
+     2. HouseAge
+     3. Latitude
+     4. Longitude
+     5. BedroomRatio
+     6. RoomsPerPerson
+     7. PopPerHousehold
+     8. IncomePerRoom
+     9. Log_AveRooms
+    10. Log_AveBedrms
+    11. Log_Population
+    12. Log_AveOccup
+
+  Train set: 16512 records (80%)
+  Test set : 4128 records (20%)
+  Random state: 42
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+7. STANDARD SCALING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  StandardScaler fitted on training set, applied to both train and test
+
+  Scaled feature means (should be ~0):
+    MedInc              : mean=-0.000000, std=1.0000
+    HouseAge            : mean=-0.000000, std=1.0000
+    Latitude            : mean=0.000000, std=1.0000
+    Longitude           : mean=0.000000, std=1.0000
+    BedroomRatio        : mean=-0.000000, std=1.0000
+    ... (7 more features)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+8. POST-PREPROCESSING VISUALIZATIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  → Plot saved: plots/09_engineered_features_vs_target.png
+  → Plot saved: plots/10_log_transform_comparison.png
+  → Plot saved: plots/11_final_feature_correlations.png
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+9. SAVING PREPROCESSED DATA & PIPELINE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  ✔ X_train.csv          ((16512, 12))
+  ✔ X_test.csv           ((4128, 12))
+  ✔ y_train.csv          (16512 values)
+  ✔ y_test.csv           (4128 values)
+  ✔ X_train_scaled.csv   (StandardScaler applied)
+  ✔ X_test_scaled.csv    (StandardScaler applied)
+  ✔ models/scaler.pkl (StandardScaler pipeline)
+  ✔ models/feature_cols.pkl (feature names list)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+10. FINAL DATASET SUMMARY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Feature                         Mean        Std        Min        Max
+  ───────────────────────── ────────── ────────── ────────── ──────────
+  MedInc                         3.881      1.904      0.500     15.000
+  HouseAge                      28.608     12.602      1.000     52.000
+  Latitude                      35.643      2.137     32.550     41.950
+  Longitude                   -119.582      2.006   -124.350   -114.310
+  BedroomRatio                   0.213      0.058      0.100      1.000
+  RoomsPerPerson                 1.962      0.803      0.211     28.889
+  PopPerHousehold              499.138    371.148      1.300   4616.000
+  IncomePerRoom                  0.716      0.256      0.025      5.168
+  Log_AveRooms                   1.829      0.223      0.636      3.045
+  Log_AveBedrms                  0.732      0.094      0.288      1.792
+  Log_Population                 7.027      0.734      1.386      9.210
+  Log_AveOccup                   1.350      0.190      0.526      2.398
+
+  Target (y_train):
+    Mean  : 2.0719 ($207,195)
+    Median: 1.7985 ($179,850)
+    Std   : 1.1562
+
+======================================================================
+  PREPROCESSING COMPLETE
+======================================================================
+
+  Next step: 03_Model_Training_and_Comparison.py

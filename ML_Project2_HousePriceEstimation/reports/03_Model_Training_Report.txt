@@ -1,0 +1,200 @@
+======================================================================
+  STEP 03 - MODEL TRAINING & COMPARISON
+======================================================================
+
+----------------------------------------------------------------------
+1. LOADING PREPROCESSED DATA
+----------------------------------------------------------------------
+  Train: 16512 samples, 12 features
+  Test : 4128 samples, 12 features
+  Features: ['MedInc', 'HouseAge', 'Latitude', 'Longitude', 'BedroomRatio', 'RoomsPerPerson', 'PopPerHousehold', 'IncomePerRoom', 'Log_AveRooms', 'Log_AveBedrms', 'Log_Population', 'Log_AveOccup']
+
+----------------------------------------------------------------------
+2. MODEL DEFINITIONS
+----------------------------------------------------------------------
+  - 1. OLS (statsmodels)
+  - 2. Linear Regression
+  - 3. Polynomial Reg (deg=2)
+  - 4. Ridge Regression
+  - 5. Lasso Regression
+  - 6. Bayesian Ridge
+  - 7. Decision Tree
+  - 8. Bagging Regressor
+  - 9. Random Forest
+  - 10. Gradient Boosting
+
+  Total models: 10
+
+----------------------------------------------------------------------
+3. TRAINING & EVALUATION
+----------------------------------------------------------------------
+
+  --- 1. OLS (statsmodels) ---
+    R-squared (OLS) : 0.6730
+    Adj R-squared   : 0.6727
+    F-statistic     : 2829.5
+    AIC             : 33221.6
+    BIC             : 33321.9
+    Significant features (p<0.05): 11/12
+    Train : MAE=0.4805, RMSE=0.6612, R2=0.6730
+    Test  : MAE=0.4869, RMSE=0.6702, R2=0.6572
+    Time  : 0.05s
+
+  --- 2. Linear Regression ---
+    Top features by |coef|:
+      Latitude                 : 0.9106
+      Longitude                : 0.8431
+      MedInc                   : 0.7547
+      BedroomRatio             : 0.2547
+      Log_AveOccup             : 0.2086
+    Train : MAE=0.4805, RMSE=0.6612, R2=0.6730
+    Test  : MAE=0.4869, RMSE=0.6702, R2=0.6572
+    Time  : 0.09s
+
+  --- 3. Polynomial Reg (deg=2) ---
+    Polynomial features generated: 90
+    Train : MAE=0.4159, RMSE=0.5867, R2=0.7425
+    Test  : MAE=0.4240, RMSE=0.6056, R2=0.7201
+    Time  : 0.30s
+
+  --- 4. Ridge Regression ---
+    Top features by |coef|:
+      Latitude                 : 0.9096
+      Longitude                : 0.8422
+      MedInc                   : 0.7542
+      BedroomRatio             : 0.2545
+      Log_AveOccup             : 0.2086
+    Train : MAE=0.4805, RMSE=0.6612, R2=0.6730
+    Test  : MAE=0.4869, RMSE=0.6702, R2=0.6572
+    Time  : 0.02s
+
+  --- 5. Lasso Regression ---
+    Top features by |coef|:
+      Latitude                 : 0.8905
+      Longitude                : 0.8243
+      MedInc                   : 0.7858
+      Log_AveOccup             : 0.2076
+      BedroomRatio             : 0.2026
+    Features zeroed by L1: 0/12
+    Train : MAE=0.4804, RMSE=0.6613, R2=0.6728
+    Test  : MAE=0.4869, RMSE=0.6704, R2=0.6571
+    Time  : 0.11s
+
+  --- 6. Bayesian Ridge ---
+    Top features by |coef|:
+      Latitude                 : 0.9084
+      Longitude                : 0.8410
+      MedInc                   : 0.7536
+      BedroomRatio             : 0.2542
+      Log_AveOccup             : 0.2086
+    Train : MAE=0.4805, RMSE=0.6612, R2=0.6730
+    Test  : MAE=0.4869, RMSE=0.6702, R2=0.6572
+    Time  : 0.03s
+
+  --- 7. Decision Tree ---
+    Top features by importance:
+      IncomePerRoom            : 0.5089
+      RoomsPerPerson           : 0.2061
+      Latitude                 : 0.0639
+      Longitude                : 0.0627
+      MedInc                   : 0.0563
+    Train : MAE=0.3425, RMSE=0.4957, R2=0.8162
+    Test  : MAE=0.4235, RMSE=0.6304, R2=0.6967
+    Time  : 0.19s
+    WARNING: Possible overfitting (R2 gap = 0.1195)
+
+  --- 8. Bagging Regressor ---
+    Train : MAE=0.2934, RMSE=0.4146, R2=0.8714
+    Test  : MAE=0.3684, RMSE=0.5427, R2=0.7753
+    Time  : 11.40s
+    WARNING: Possible overfitting (R2 gap = 0.0961)
+
+  --- 9. Random Forest ---
+    Top features by importance:
+      IncomePerRoom            : 0.3670
+      MedInc                   : 0.1721
+      RoomsPerPerson           : 0.1436
+      Longitude                : 0.0764
+      Latitude                 : 0.0702
+    Train : MAE=0.1938, RMSE=0.2979, R2=0.9336
+    Test  : MAE=0.3324, RMSE=0.5075, R2=0.8035
+    Time  : 5.78s
+    WARNING: Possible overfitting (R2 gap = 0.1301)
+
+  --- 10. Gradient Boosting ---
+    Top features by importance:
+      IncomePerRoom            : 0.3434
+      MedInc                   : 0.1971
+      RoomsPerPerson           : 0.1292
+      Longitude                : 0.1012
+      Latitude                 : 0.0880
+    Train : MAE=0.2259, RMSE=0.3251, R2=0.9209
+    Test  : MAE=0.3026, RMSE=0.4578, R2=0.8401
+    Time  : 28.58s
+    WARNING: Possible overfitting (R2 gap = 0.0808)
+
+----------------------------------------------------------------------
+4. MODEL COMPARISON TABLE
+----------------------------------------------------------------------
+
+  Model                           MAE_Test  RMSE_Test  R2_Test  R2_Train   Time
+  ============================== ========= ========== ======== ========= ======
+  10. Gradient Boosting             0.3026     0.4578   0.8401    0.9209  28.6s
+  9. Random Forest                  0.3324     0.5075   0.8035    0.9336   5.8s
+  8. Bagging Regressor              0.3684     0.5427   0.7753    0.8714  11.4s
+  3. Polynomial Reg (deg=2)         0.4240     0.6056   0.7201    0.7425   0.3s
+  7. Decision Tree                  0.4235     0.6304   0.6967    0.8162   0.2s
+  1. OLS (statsmodels)              0.4869     0.6702   0.6572    0.6730   0.1s
+  2. Linear Regression              0.4869     0.6702   0.6572    0.6730   0.1s
+  4. Ridge Regression               0.4869     0.6702   0.6572    0.6730   0.0s
+  6. Bayesian Ridge                 0.4869     0.6702   0.6572    0.6730   0.0s
+  5. Lasso Regression               0.4869     0.6704   0.6571    0.6728   0.1s
+
+  BEST MODEL: 10. Gradient Boosting
+  Best Test R2: 0.8401, Best Test MAE: 0.3026 ($30,258)
+
+----------------------------------------------------------------------
+5. GENERATING VISUALIZATIONS
+----------------------------------------------------------------------
+  -> Plot saved: plots/12_model_comparison.png
+  -> Plot saved: plots/13_actual_vs_predicted.png
+  -> Plot saved: plots/14_residual_plots.png
+  -> Plot saved: plots/15_feature_importance.png
+  -> Plot saved: plots/16_training_time.png
+
+----------------------------------------------------------------------
+6. SAVING BEST MODEL
+----------------------------------------------------------------------
+  Saved: models/best_model.pkl (10. Gradient Boosting)
+  Saved all 10 models to models/
+  Saved: reports/model_comparison.csv
+
+----------------------------------------------------------------------
+7. 5-FOLD CROSS-VALIDATION (Top 3 Models)
+----------------------------------------------------------------------
+
+  10. Gradient Boosting:
+    CV R2 scores : [0.83387818 0.83005058 0.84061532 0.83114721 0.83665511]
+    CV R2 mean   : 0.8345 (+/- 0.0038)
+    CV MAE mean  : 0.3106 (+/- 0.0048)
+
+  9. Random Forest:
+    CV R2 scores : [0.80381632 0.79795613 0.8057139  0.8035126  0.80377225]
+    CV R2 mean   : 0.8030 (+/- 0.0026)
+    CV MAE mean  : 0.3371 (+/- 0.0049)
+
+  8. Bagging Regressor:
+    CV R2 scores : [0.77286119 0.77291308 0.78499789 0.77937001 0.77561723]
+    CV R2 mean   : 0.7772 (+/- 0.0046)
+    CV MAE mean  : 0.3708 (+/- 0.0066)
+
+======================================================================
+  MODEL TRAINING COMPLETE
+======================================================================
+
+  Models trained : 10
+  Best model     : 10. Gradient Boosting
+  Best Test R2   : 0.8401
+  Best Test MAE  : 0.3026 ($30,258)
+
+  Next step: 04_Unsupervised_Learning.py
